@@ -15,8 +15,6 @@ erDiagram
         int id
         int object_id FK
         int user_id
-        datetime created_at
-        datetime updated_at
     }
 
     REQ-SECTION {
@@ -43,8 +41,6 @@ erDiagram
         string description
         bool is_functional
         PRIORITY priority
-        datetime created_at
-        datetime updated_at
     }
 
     REQ-DEPENDENCY {
@@ -54,24 +50,26 @@ erDiagram
     }
 
     TEST {
-        int id
+        int id PK
         int object_id FK
-        int req_doc_id
-        int req_node_id
+        int req_doc_id FK
+        int req_node_id FK
         string name
         string description
     }
 
     OBJECT {
         int id PK
+        datetime created_at
+        datetime updated_at
     }
 
     ACTIVITY {
-        int id
-        int parent_id
-        int target_id
+        int id PK
+        int parent_id FK
+        int target_id FK
         ACTION action
-        int created_at
+        datetime created_at
     }
 
     USER ||--o{ REQ-DOC : creates
@@ -80,12 +78,12 @@ erDiagram
     REQ-SECTION ||--o{ REQ-NODE : contains
     REQ-SECTION ||--o{ REQ-SUBSECTION : contains
     REQ-NODE ||--o{ REQ-DEPENDENCY : has
-    USER ||--o{ OBJECT : owns
-    REQ-DOC ||--o{ OBJECT : owns
-    REQ-SECTION ||--o{ OBJECT : owns
-    REQ-SUBSECTION ||--o{ OBJECT : owns
-    REQ-NODE ||--o{ OBJECT : owns
-    TEST ||--o{ OBJECT : owns
+    USER ||--|| OBJECT : owns
+    REQ-DOC ||--|| OBJECT : owns
+    REQ-SECTION ||--|| OBJECT : owns
+    REQ-SUBSECTION ||--|| OBJECT : owns
+    REQ-NODE ||--|| OBJECT : owns
+    TEST ||--|| OBJECT : owns
     ACTIVITY ||--o{ OBJECT : targets
 
 ```
