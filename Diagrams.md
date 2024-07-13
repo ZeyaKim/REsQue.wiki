@@ -6,84 +6,182 @@
 erDiagram
     USER {
         int id
-        int object_id FK
-        string username
-        string email
+        str email
+        str password
+        date created_at
     }
 
-    REQ-DOC {
+    PROJECT {
         int id
-        int object_id FK
+        int founder_id
+        str title
+        str description
+        date created_at
+        date updated_at
+    }
+
+    PROJECT_MEMBER {
+        int id
+        int project_id
         int user_id
+        ROLE_ENUM role
     }
 
-    REQ-SECTION {
+    DOCUMENT {
         int id
-        int object_id FK
-        int doc_id
-        string section_name
+        int project_id
+        str title
+        str description
     }
 
-    REQ-SUBSECTION {
+    DOCUMENT_PAT {
         int id
-        int object_id FK
-        int section_id
-        int parent_section_id
-        string subsection_name
+        int document_id
+        int user_id
+        str pat
     }
 
-    REQ-NODE {
+    MODULE {
         int id
-        int object_id FK
-        int subsection_id
-        string req_id
-        string title
-        string description
-        bool is_functional
-        PRIORITY priority
+        int object_id
+        int document_id
+        str module_name
     }
 
-    REQ-DEPENDENCY {
+    FEATURE {
         int id
-        int source_node_id
-        int target_node_id
+        int object_id
+        int module_id
+        str feature_name
     }
 
-    TEST {
-        int id PK
-        int object_id FK
-        int req_doc_id FK
-        int req_node_id FK
-        string name
-        string description
+    REQUIREMENT-NODE {
+        int id
+        int object_id
+        int feature_id
+        str title
+        str description
+        PRIORITY_ENUM priority
+    }
+
+    REQUIREMENT_PREREQUISITE {
+        int id
+        int requirement_id
+        int prerequisite_id
+    }
+
+    TEST-NODE {
+        int id
+        int object_id
+        int req_node_id
+        str name
+        str purpose
+        TEST_STATUS_ENUM status
     }
 
     OBJECT {
-        int id PK
-        datetime created_at
-        datetime updated_at
+        int id
+        int author_id
+        date created_at
+        date updated_at
+        bool is_deleted
     }
 
     ACTIVITY {
-        int id PK
-        int parent_id FK
-        int target_id FK
-        ACTION action
-        datetime created_at
+        int id
+        int user_id
+        date created_at
+        bool is_rollbacked
+        ACTIVITY_TYPE_ENUM activity_type
     }
 
-    USER ||--o{ REQ-DOC : creates
-    REQ-DOC ||--o{ REQ-SECTION : contains
-    REQ-DOC ||--o{ TEST : has
-    REQ-SECTION ||--o{ REQ-NODE : contains
-    REQ-SECTION ||--o{ REQ-SUBSECTION : contains
-    REQ-NODE ||--o{ REQ-DEPENDENCY : has
-    USER ||--|| OBJECT : owns
-    REQ-DOC ||--|| OBJECT : owns
-    REQ-SECTION ||--|| OBJECT : owns
-    REQ-SUBSECTION ||--|| OBJECT : owns
-    REQ-NODE ||--|| OBJECT : owns
-    TEST ||--|| OBJECT : owns
-    ACTIVITY ||--o{ OBJECT : targets
+    CREATE-ACTIVITY {
+        int id PK
+        int activity_id FK
+        int parent_object FK
+        int child_object FK
+    }
 
+    UPDATE-ACTIVITY {
+        int id PK
+        int changed_object_id FK
+        str attr_name
+        str attr_type
+        str pre_val_str
+        str cur_val_str
+    }
+
+    DELETE-ACTIVITY {
+        int id PK
+        int activity_id FK
+        int parent_object FK
+        int child_object FK
+    }
+
+    PROJECTCHAT {
+        int id
+        int project_id
+    }
+
+    CHATMEMBER {
+        int id
+        int chat_id
+        int user_id
+        int last_read_chat_id
+    }
+
+    CHATMESSAGE {
+        int id
+        int chat_id
+        int author_id
+        str content
+        date timestamp
+        int reads
+    }
+
+    BUILD_INFO {
+        int id
+        int document_id FK
+        str build_name
+        date created_at
+        BUILD_TYPE_ENUM build_type
+        str builded_json
+    }
+
+USER ||--o{ PROJECT : founds
+USER ||--o{ PROJECT_MEMBER : is
+USER ||--o{ ACTIVITY : performs
+USER ||--o{ OBJECT : authors
+
+PROJECT ||--o{ PROJECT_MEMBER : has
+PROJECT ||--o{ DOCUMENT : contains
+
+DOCUMENT ||--o{ DOCUMENT_PAT: "has"
+DOCUMENT ||--o{ MODULE : contains
+DOCUMENT ||--o{ BUILD_INFO: "builds"
+
+MODULE ||--o{ FEATURE : contains
+
+FEATURE ||--o{ REQUIREMENT-NODE : contains
+
+REQUIREMENT-NODE ||--o{ REQUIREMENT_PREREQUISITE : "has prerequisite"
+REQUIREMENT-NODE ||--o{ TEST-NODE : "is tested by"
+
+OBJECT ||--|| MODULE : represents
+OBJECT ||--|| FEATURE : represents
+OBJECT ||--|| REQUIREMENT-NODE : represents
+OBJECT ||--|| TEST-NODE : represents
+
+ACTIVITY ||--|| OBJECT : "acts on"
+
+PROJECT ||--o{ PROJECTCHAT : "has chat"
+
+PROJECTCHAT ||--o{ CHATMEMBER : "has member"
+PROJECTCHAT ||--o{ CHATMESSAGE : "contains message"
+
+CHATMEMBER ||--o{ CHATMESSAGE : "last read"
+
+ACTIVITY ||--|| CREATE-ACTIVITY : "creates"
+ACTIVITY ||--|| UPDATE-ACTIVITY : "updates"
+ACTIVITY ||--|| DELETE-ACTIVITY : "deletes"
 ```
